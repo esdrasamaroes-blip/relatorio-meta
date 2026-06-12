@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Gerador de Relatório – Meta Ads</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f2f5;
+      color: #1c1e21;
+      min-height: 100vh;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1877f2, #0a5dc2);
+      color: white;
+      padding: 24px 32px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      box-shadow: 0 2px 12px rgba(24,119,242,0.3);
+    }
+
+    header svg { width: 36px; height: 36px; }
+
+    header h1 { font-size: 1.5rem; font-weight: 700; }
+    header p { font-size: 0.85rem; opacity: 0.85; margin-top: 2px; }
+
+    .container {
+      max-width: 960px;
+      margin: 32px auto;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 28px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1877f2;
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #e4e6eb;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: #555;
+    }
+
+    input, select, textarea {
+      padding: 10px 12px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #1c1e21;
+      transition: border-color 0.2s;
+      width: 100%;
+      background: #fafafa;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #1877f2;
+      background: white;
+    }
+
+    textarea { resize: vertical; min-height: 80px; }
+
+    .color-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .color-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .color-option input[type="radio"] { display: none; }
+
+    .color-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 3px solid transparent;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .color-option input[type="radio"]:checked + .color-swatch {
+      border-color: #1c1e21;
+      transform: scale(1.15);
+    }
+
+    .color-swatch:hover { transform: scale(1.1); }
+
+    .color-option span { font-size: 0.7rem; color: #777; }
+
+    .btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: #1877f2;
+      color: white;
+    }
+
+    .btn-primary:hover { background: #0a5dc2; transform: translateY(-1px); }
+
+    .btn-secondary {
+      background: #e4e6eb;
+      color: #1c1e21;
+    }
+
+    .btn-secondary:hover { background: #d8dadf; }
+
+    .btn-success {
+      background: #42b883;
+      color: white;
+    }
+
+    .btn-success:hover { background: #359268; }
+
+    /* ===== RELATÓRIO ===== */
+    #report { display: none; }
+
+    .report-wrapper {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 20px rgba(0,0,0,0.12);
+    }
+
+    .report-header {
+      padding: 32px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .report-header .brand { font-size: 1.4rem; font-weight: 800; }
+    .report-header .title { font-size: 1rem; opacity: 0.9; margin-top: 4px; }
+
+    .report-header .meta-info {
+      text-align: right;
+      font-size: 0.82rem;
+      opacity: 0.85;
+      line-height: 1.6;
+    }
+
+    .report-body { padding: 32px; }
+
+    .report-section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #888;
+      margin: 28px 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .report-section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #e4e6eb;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 14px;
+    }
+
+    .kpi-card {
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+      border: 1.5px solid #e4e6eb;
+    }
+
+    .kpi-card .kpi-value {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #1877f2;
+    }
+
+    .kpi-card .kpi-label {
+      font-size: 0.72rem;
+      color: #777;
+      margin-top: 4px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .camp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 8px;
+    }
+
+    .camp-table th {
+      background: #f0f2f5;
+      padding: 10px 14px;
+      text-align: left;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #555;
+    }
+
+    .camp-table td {
+      padding: 10px 14px;
+      border-bottom: 1px solid #f0f2f5;
+      color: #1c1e21;
+    }
+
+    .camp-table tr:last-child td { border-bottom: none; }
+    .camp-table tr:hover td { background: #fafafa; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .status-ativo { background: #e6f7ee; color: #1a7a44; }
+    .status-pausado { background: #fff3e0; color: #e65100; }
+    .status-encerrado { background: #fde8e8; color: #c0392b; }
+
+    .obs-box {
+      background: #f7f8fa;
+      border-left: 4px solid #1877f2;
+      padding: 16px 20px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.88rem;
+      color: #444;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    .report-footer {
+      padding: 20px 32px;
+      background: #f7f8fa;
+      border-top: 1px solid #e4e6eb;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      color: #999;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #aaa;
+      font-style: italic;
+      padding: 20px;
+      font-size: 0.85rem;
+    }
+
+    /* Campanhas dinâmicas */
+    .camp-item {
+      background: #f7f8fa;
+      border: 1.5px solid #e4e6eb;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+      position: relative;
+    }
+
+    .camp-item .remove-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: #fde8e8;
+      color: #c0392b;
+      border: none;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .camp-item .remove-btn:hover { background: #f5c6c6; }
+
+    .camp-item h4 {
+      font-size: 0.82rem;
+      color: #555;
+      margin-bottom: 12px;
+      font-weight: 700;
+    }
+
+    .add-camp-btn {
+      width: 100%;
+      padding: 12px;
+      border: 2px dashed #1877f2;
+      background: transparent;
+      color: #1877f2;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .add-camp-btn:hover { background: #e8f0fe; }
+
+    @media print {
+      body { background: white; }
+      header, .card:not(.report-wrapper), .btn-group, #form-section { display: none !important; }
+      #report { display: block !important; }
+      .report-wrapper { box-shadow: none; }
+      .container { margin: 0; padding: 0; max-width: 100%; }
+    }
+
+    @media (max-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .report-header { flex-direction: column; }
+      .report-header .meta-info { text-align: left; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <svg viewBox="0 0 48 48" fill="white" xmlns="http://www.w3.org/2000/svg">
+    <path d="M24 4C12.95 4 4 12.95 4 24s8.95 20 20 20 20-8.95 20-20S35.05 4 24 4zm-2 28.5v-9H19v-4h3v-2.5c0-3.31 1.97-5 4.93-5 1.4 0 2.87.25 2.87.25v3.16h-1.62c-1.59 0-2.08.99-2.08 2v2.09h3.54l-.57 4H26v9h-4z"/>
+  </svg>
+  <div>
+    <h1>Gerador de Relatório – Meta Ads</h1>
+    <p>Preencha os dados e gere um relatório profissional de tráfego pago</p>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- SEÇÃO DO FORMULÁRIO -->
+  <div id="form-section">
+
+    <!-- INFORMAÇÕES GERAIS -->
+    <div class="card">
+      <h2>📋 Informações Gerais</h2>
+      <div class="grid">
+        <label>
+          Nome do Cliente / Empresa
+          <input type="text" id="cliente" placeholder="Ex: Loja da Maria" />
+        </label>
+        <label>
+          Responsável pelo Relatório
+          <input type="text" id="responsavel" placeholder="Ex: João Silva" />
+        </label>
+        <label>
+          Período de
+          <input type="date" id="periodo_de" />
+        </label>
+        <label>
+          Período até
+          <input type="date" id="periodo_ate" />
+        </label>
+        <label>
+          Objetivo Principal da Campanha
+          <select id="objetivo">
+            <option value="">Selecione...</option>
+            <option>Reconhecimento de marca</option>
+            <option>Alcance</option>
+            <option>Tráfego</option>
+            <option>Engajamento</option>
+            <option>Geração de leads</option>
+            <option>Conversões</option>
+            <option>Vendas do catálogo</option>
+            <option>Visitas à loja física</option>
+          </select>
+        </label>
+        <label>
+          Plataformas utilizadas
+          <input type="text" id="plataformas" placeholder="Ex: Facebook, Instagram, Audience Network" />
+        </label>
+      </div>
+    </div>
+
+    <!-- MÉTRICAS GERAIS -->
+    <div class="card">
+      <h2>📊 Métricas Gerais do Período</h2>
+      <div class="grid">
+        <label>
+          Investimento Total (R$)
+          <input type="number" id="investimento" placeholder="0,00" step="0.01" min="0" />
+        </label>
+        <label>
+          Impressões
+          <input type="number" id="impressoes" placeholder="0" min="0" />
+        </label>
+        <label>
+          Alcance
+          <input type="number" id="alcance" placeholder="0" min="0" />
+        </label>
+        <label>
+          Cliques no Link
+          <input type="number" id="cliques" placeholder="0" min="0" />
+        </label>
+        <label>
+          CTR – Taxa de Cliques (%)
+          <input type="number" id="ctr" placeholder="0.00" step="0.01" min="0" />
+        </label>
+        <label>
+          CPM – Custo por Mil (R$)
+          <input type="number" id="cpm" placeholder="0,00" step="0.01" min="0" />
+        </label>
+        <label>
+          CPC – Custo por Clique (R$)
+          <input type="number" id="cpc" placeholder="0,00" step="0.01" min="0" />
+        </label>
+        <label>
+          Frequência Média
+          <input type="number" id="frequencia" placeholder="0.0" step="0.1" min="0" />
+        </label>
+        <label>
+          Conversões / Resultados
+          <input type="number" id="conversoes" placeholder="0" min="0" />
+        </label>
+        <label>
+          Custo por Resultado (R$)
+          <input type="number" id="cpa" placeholder="0,00" step="0.01" min="0" />
+        </label>
+        <label>
+          Faturamento Gerado (R$)
+          <input type="number" id="receita" placeholder="0,00" step="0.01" min="0" />
+        </label>
+        <label>
+          ROAS
+          <input type="number" id="roas" placeholder="0.00" step="0.01" min="0" />
+        </label>
+      </div>
+    </div>
+
+    <!-- CAMPANHAS -->
+    <div class="card">
+      <h2>🎯 Detalhamento por Campanha</h2>
+      <div id="campanhas-container"></div>
+      <button class="add-camp-btn" onclick="addCampanha()">+ Adicionar Campanha</button>
+    </div>
+
+    <!-- OBSERVAÇÕES -->
+    <div class="card">
+      <h2>💬 Observações e Próximos Passos</h2>
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <label>
+          Análise / Observações
+          <textarea id="observacoes" placeholder="Ex: As campanhas de remarketing tiveram desempenho superior à média. O criativo em vídeo gerou 3x mais cliques que o estático..."></textarea>
+        </label>
+        <label>
+          Próximas Ações Recomendadas
+          <textarea id="proximos" placeholder="Ex: Aumentar orçamento no conjunto de anúncios com melhor CPL. Testar novos públicos lookalike..."></textarea>
+        </label>
+      </div>
+    </div>
+
+    <!-- PERSONALIZAÇÃO -->
+    <div class="card">
+      <h2>🎨 Personalização do Relatório</h2>
+      <label style="margin-bottom: 10px;">Cor principal</label>
+      <div class="color-row">
+        <label class="color-option">
+          <input type="radio" name="cor" value="#1877f2" checked />
+          <div class="color-swatch" style="background:#1877f2"></div>
+          <span>Meta Azul</span>
+        </label>
+        <label class="color-option">
+          <input type="radio" name="cor" value="#0a5dc2" />
+          <div class="color-swatch" style="background:#0a5dc2"></div>
+          <span>Azul Dark</span>
+        </label>
+        <label class="color-option">
+          <input type="radio" name="cor" value="#6c47ff" />
+          <div class="color-swatch" style="background:#6c47ff"></div>
+          <span>Roxo</span>
+        </label>
+        <label class="color-option">
+          <input type="radio" name="cor" value="#e1306c" />
+          <div class="color-swatch" style="background:#e1306c"></div>
+          <span>Instagram</span>
+        </label>
+        <label class="color-option">
+          <input type="radio" name="cor" value="#1a7a44" />
+          <div class="color-swatch" style="background:#1a7a44"></div>
+          <span>Verde</span>
+        </label>
+        <label class="color-option">
+          <input type="radio" name="cor" value="#1c1e21" />
+          <div class="color-swatch" style="background:#1c1e21"></div>
+          <span>Escuro</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- BOTÕES -->
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="gerarRelatorio()">
+        ▶ Gerar Relatório
+      </button>
+      <button class="btn btn-secondary" onclick="limpar()">
+        🗑 Limpar Formulário
+      </button>
+    </div>
+
+  </div>
+
+  <!-- RELATÓRIO GERADO -->
+  <div id="report">
+
+    <div class="btn-group" style="margin-bottom: 16px;">
+      <button class="btn btn-secondary" onclick="voltarForm()">← Voltar e Editar</button>
+      <button class="btn btn-success" onclick="window.print()">🖨 Imprimir / Salvar PDF</button>
+    </div>
+
+    <div class="report-wrapper" id="report-content">
+
+      <div class="report-header" id="rpt-header">
+        <div>
+          <div class="brand" id="rpt-cliente">—</div>
+          <div class="title">Relatório de Tráfego Pago – Meta Ads</div>
+        </div>
+        <div class="meta-info" id="rpt-meta"></div>
+      </div>
+
+      <div class="report-body">
+
+        <div class="report-section-title">Visão Geral</div>
+        <div class="kpi-grid" id="rpt-kpis"></div>
+
+        <div id="rpt-camp-section">
+          <div class="report-section-title">Campanhas</div>
+          <table class="camp-table" id="rpt-camp-table">
+            <thead>
+              <tr>
+                <th>Campanha</th>
+                <th>Objetivo</th>
+                <th>Investido</th>
+                <th>Resultados</th>
+                <th>CPR</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="rpt-camp-body"></tbody>
+          </table>
+        </div>
+
+        <div id="rpt-obs-section" style="display:none">
+          <div class="report-section-title">Análise</div>
+          <div class="obs-box" id="rpt-obs"></div>
+        </div>
+
+        <div id="rpt-prox-section" style="display:none">
+          <div class="report-section-title">Próximas Ações</div>
+          <div class="obs-box" id="rpt-prox"></div>
+        </div>
+
+      </div>
+
+      <div class="report-footer">
+        <span id="rpt-responsavel">—</span>
+        <span id="rpt-gerado">Gerado em: —</span>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let campCount = 0;
+
+  function addCampanha() {
+    campCount++;
+    const id = campCount;
+    const div = document.createElement('div');
+    div.className = 'camp-item';
+    div.id = `camp-${id}`;
+    div.innerHTML = `
+      <button class="remove-btn" onclick="removeCampanha(${id})">✕ Remover</button>
+      <h4>Campanha ${id}</h4>
+      <div class="grid">
+        <label>Nome da Campanha
+          <input type="text" id="camp-nome-${id}" placeholder="Ex: Campanha Remarketing" />
+        </label>
+        <label>Objetivo
+          <input type="text" id="camp-obj-${id}" placeholder="Ex: Conversões" />
+        </label>
+        <label>Investido (R$)
+          <input type="number" id="camp-invest-${id}" placeholder="0,00" step="0.01" min="0" />
+        </label>
+        <label>Resultados
+          <input type="number" id="camp-result-${id}" placeholder="0" min="0" />
+        </label>
+        <label>Custo por Resultado (R$)
+          <input type="number" id="camp-cpr-${id}" placeholder="0,00" step="0.01" min="0" />
+        </label>
+        <label>Status
+          <select id="camp-status-${id}">
+            <option value="Ativo">Ativo</option>
+            <option value="Pausado">Pausado</option>
+            <option value="Encerrado">Encerrado</option>
+          </select>
+        </label>
+      </div>
+    `;
+    document.getElementById('campanhas-container').appendChild(div);
+  }
+
+  function removeCampanha(id) {
+    const el = document.getElementById(`camp-${id}`);
+    if (el) el.remove();
+  }
+
+  function fmt(val, prefix = '') {
+    if (!val || val === '' || isNaN(val)) return '—';
+    const num = parseFloat(val);
+    if (prefix === 'R$') return 'R$ ' + num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    if (prefix === '%') return num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+    return num.toLocaleString('pt-BR');
+  }
+
+  function fmtData(str) {
+    if (!str) return '—';
+    const [y, m, d] = str.split('-');
+    return `${d}/${m}/${y}`;
+  }
+
+  function gerarRelatorio() {
+    const cor = document.querySelector('input[name="cor"]:checked').value;
+
+    // Header
+    const cliente = document.getElementById('cliente').value || 'Cliente';
+    document.getElementById('rpt-cliente').textContent = cliente;
+    document.getElementById('rpt-header').style.background = `linear-gradient(135deg, ${cor}, ${cor}cc)`;
+
+    const perioDe = fmtData(document.getElementById('periodo_de').value);
+    const periAte = fmtData(document.getElementById('periodo_ate').value);
+    const responsavel = document.getElementById('responsavel').value || '—';
+    const objetivo = document.getElementById('objetivo').value || '—';
+    const plataformas = document.getElementById('plataformas').value || '—';
+
+    document.getElementById('rpt-meta').innerHTML = `
+      <div><strong>Período:</strong> ${perioDe} – ${periAte}</div>
+      <div><strong>Objetivo:</strong> ${objetivo}</div>
+      <div><strong>Plataformas:</strong> ${plataformas}</div>
+    `;
+
+    // KPIs
+    const kpis = [
+      { label: 'Investimento', value: fmt(document.getElementById('investimento').value, 'R$') },
+      { label: 'Impressões', value: fmt(document.getElementById('impressoes').value) },
+      { label: 'Alcance', value: fmt(document.getElementById('alcance').value) },
+      { label: 'Cliques', value: fmt(document.getElementById('cliques').value) },
+      { label: 'CTR', value: fmt(document.getElementById('ctr').value, '%') },
+      { label: 'CPM', value: fmt(document.getElementById('cpm').value, 'R$') },
+      { label: 'CPC', value: fmt(document.getElementById('cpc').value, 'R$') },
+      { label: 'Frequência', value: fmt(document.getElementById('frequencia').value) },
+      { label: 'Conversões', value: fmt(document.getElementById('conversoes').value) },
+      { label: 'Custo/Resultado', value: fmt(document.getElementById('cpa').value, 'R$') },
+      { label: 'Faturamento', value: fmt(document.getElementById('receita').value, 'R$') },
+      { label: 'ROAS', value: fmt(document.getElementById('roas').value) + (document.getElementById('roas').value ? 'x' : '') },
+    ];
+
+    const kpiGrid = document.getElementById('rpt-kpis');
+    kpiGrid.innerHTML = kpis.map(k => `
+      <div class="kpi-card">
+        <div class="kpi-value" style="color:${cor}">${k.value}</div>
+        <div class="kpi-label">${k.label}</div>
+      </div>
+    `).join('');
+
+    // Campanhas
+    const campBody = document.getElementById('rpt-camp-body');
+    const items = document.querySelectorAll('.camp-item');
+    campBody.innerHTML = '';
+
+    if (items.length === 0) {
+      campBody.innerHTML = `<tr><td colspan="6" class="empty-msg">Nenhuma campanha adicionada.</td></tr>`;
+    } else {
+      items.forEach(item => {
+        const id = item.id.split('-')[1];
+        const nome = document.getElementById(`camp-nome-${id}`).value || '—';
+        const obj = document.getElementById(`camp-obj-${id}`).value || '—';
+        const invest = fmt(document.getElementById(`camp-invest-${id}`).value, 'R$');
+        const result = fmt(document.getElementById(`camp-result-${id}`).value);
+        const cpr = fmt(document.getElementById(`camp-cpr-${id}`).value, 'R$');
+        const status = document.getElementById(`camp-status-${id}`).value;
+        const statusClass = status === 'Ativo' ? 'status-ativo' : status === 'Pausado' ? 'status-pausado' : 'status-encerrado';
+
+        campBody.innerHTML += `
+          <tr>
+            <td><strong>${nome}</strong></td>
+            <td>${obj}</td>
+            <td>${invest}</td>
+            <td>${result}</td>
+            <td>${cpr}</td>
+            <td><span class="status-badge ${statusClass}">${status}</span></td>
+          </tr>
+        `;
+      });
+    }
+
+    // Observações
+    const obs = document.getElementById('observacoes').value;
+    const prox = document.getElementById('proximos').value;
+
+    if (obs) {
+      document.getElementById('rpt-obs-section').style.display = 'block';
+      document.getElementById('rpt-obs').textContent = obs;
+    } else {
+      document.getElementById('rpt-obs-section').style.display = 'none';
+    }
+
+    if (prox) {
+      document.getElementById('rpt-prox-section').style.display = 'block';
+      document.getElementById('rpt-prox').textContent = prox;
+    } else {
+      document.getElementById('rpt-prox-section').style.display = 'none';
+    }
+
+    // Footer
+    document.getElementById('rpt-responsavel').textContent = `Responsável: ${responsavel}`;
+    document.getElementById('rpt-gerado').textContent = `Gerado em: ${new Date().toLocaleDateString('pt-BR', { day:'2-digit', month:'long', year:'numeric' })}`;
+
+    // Exibir
+    document.getElementById('form-section').style.display = 'none';
+    document.getElementById('report').style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function voltarForm() {
+    document.getElementById('form-section').style.display = 'block';
+    document.getElementById('report').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function limpar() {
+    if (!confirm('Deseja limpar todos os campos?')) return;
+    document.querySelectorAll('input:not([type="radio"]), select, textarea').forEach(el => el.value = '');
+    document.getElementById('campanhas-container').innerHTML = '';
+    campCount = 0;
+  }
+
+  // Adicionar 1 campanha padrão ao carregar
+  addCampanha();
+</script>
+</body>
+</html>
